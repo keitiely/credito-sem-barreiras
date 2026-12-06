@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente do Negócio · Demonstração</title>
+<style>
+  :root {
+    --verde: #0b7a5b;
+    --verde-claro: #e6f4ee;
+    --verde-texto: #08664b;
+    --fundo: #f4f6f5;
+    --branco: #ffffff;
+    --texto: #1f2a26;
+    --texto-suave: #5d6b66;
+    --borda: #dfe5e2;
+    --balao-eu: #dcf3e6;
+    --chat-fundo: #efeae2;
+    --vermelho: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .aviso {
+    text-align: center;
+    font-size: 14px;
+    color: var(--texto-suave);
+    padding: 10px 16px 0;
+  }
+  .pagina {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px 20px 40px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .pagina { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Celular ---------- */
+  .coluna-celular { display: flex; flex-direction: column; gap: 16px; }
+  .celular {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 28px;
+    overflow: hidden;
+    height: 640px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  }
+  .topo {
+    background: var(--verde);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--verde);
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex: none;
+  }
+  .topo-nome { font-weight: 600; font-size: 17px; }
+  .topo-status { font-size: 14px; opacity: .85; }
+
+  .conversa {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--chat-fundo);
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .balao {
+    max-width: 82%;
+    padding: 8px 10px 6px;
+    border-radius: 10px;
+    font-size: 16px;
+    word-wrap: break-word;
+    box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  }
+  .balao.dela { align-self: flex-start; background: var(--branco); border-top-left-radius: 2px; }
+  .balao.eu   { align-self: flex-end;   background: var(--balao-eu); border-top-right-radius: 2px; }
+  .rodape-balao {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--texto-suave);
+    margin-top: 2px;
+  }
+  .tiques { color: #3b8ed8; letter-spacing: -3px; font-size: 13px; }
+
+  .botoes-chat { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .botao-chat {
+    flex: 1;
+    min-width: 96px;
+    border: 1px solid var(--verde);
+    background: var(--branco);
+    color: var(--verde-texto);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .botao-chat:hover:not(:disabled) { background: var(--verde-claro); }
+  .botao-chat:disabled { opacity: .5; cursor: default; }
+  .botao-chat.escolhido { background: var(--verde); color: #fff; opacity: 1; }
+
+  /* recibo */
+  .recibo {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+  .recibo-titulo { font-weight: 700; color: var(--verde-texto); margin-bottom: 4px; }
+  .recibo-linha { display: flex; justify-content: space-between; gap: 10px; }
+  .recibo-linha span:first-child { color: var(--texto-suave); }
+  .recibo-valor { font-weight: 700; font-size: 18px; }
+
+  /* audio */
+  .audio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 230px;
+  }
+  .audio-play {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--verde);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .audio-play svg { width: 14px; height: 14px; fill: currentColor; }
+  .audio-ondas { flex: 1; display: flex; align-items: center; gap: 2px; height: 26px; }
+  .audio-ondas i { display: block; width: 3px; border-radius: 2px; background: #9fb9ae; }
+  .audio-ondas.tocando i { background: var(--verde); }
+  .audio-tempo { font-size: 12px; color: var(--texto-suave); }
+  .transcricao {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--borda);
+    font-size: 15px;
+    color: var(--texto);
+  }
+  .transcricao b { font-size: 12px; color: var(--texto-suave); font-weight: 600; display: block; }
+
+  /* digitando */
+  .digitando { align-self: flex-start; background: var(--branco); color: var(--texto-suave); font-size: 15px; }
+
+  /* barra de envio */
+  .envio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #f0f2f1;
+    border-top: 1px solid var(--borda);
+  }
+  .envio input {
+    flex: 1;
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 16px;
+    background: var(--branco);
+    min-width: 0;
+  }
+  .envio input:focus { outline: 2px solid var(--verde); outline-offset: 0; }
+  .botao-redondo {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: var(--verde);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .botao-redondo svg { width: 20px; height: 20px; fill: currentColor; }
+  .botao-redondo.ouvindo { background: var(--vermelho); }
+  .botao-redondo:disabled { opacity: .5; cursor: default; }
+
+  .exemplos-titulo { font-size: 15px; color: var(--texto-suave); margin: 0 0 4px; }
+  .exemplos { display: flex; flex-direction: column; gap: 8px; }
+  .exemplo {
+    text-align: left;
+    border: 1px solid var(--borda);
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .exemplo:hover { border-color: var(--verde); background: var(--verde-claro); }
+  .exemplo:disabled { opacity: .5; cursor: default; }
+
+  /* ---------- Painel ---------- */
+  .painel {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .painel h1 { font-size: 22px; margin: 0 0 4px; }
+  .painel-sub { color: var(--texto-suave); font-size: 16px; margin: 0 0 20px; }
+  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .numero {
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .numero-rotulo { font-size: 16px; color: var(--texto-suave); }
+  .numero-valor { font-size: 26px; font-weight: 700; margin-top: 2px; }
+  .numero.entrou .numero-valor { color: var(--verde-texto); }
+  .numero.saiu .numero-valor { color: var(--vermelho); }
+  .casa {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--fundo);
+    border-radius: 10px;
+    font-size: 17px;
+  }
+  .casa b { font-weight: 700; }
+  .lista-titulo { font-size: 17px; font-weight: 600; margin: 22px 0 8px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--borda);
+    font-size: 16px;
+  }
+  .lista li:last-child { border-bottom: none; }
+  .lista .item-desc { display: flex; flex-direction: column; }
+  .lista .item-meta { font-size: 14px; color: var(--texto-suave); }
+  .lista .item-valor { font-weight: 700; white-space: nowrap; }
+  .lista .item-valor.mais { color: var(--verde-texto); }
+  .lista .item-valor.menos { color: var(--vermelho); }
+  .vazio { color: var(--texto-suave); font-size: 16px; padding: 10px 0; }
+  .acoes { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .botao {
+    flex: 1;
+    min-width: 200px;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1px solid var(--verde);
+  }
+  .botao.cheio { background: var(--verde); color: #fff; }
+  .botao.vazado { background: var(--branco); color: var(--verde-texto); }
+  .botao:hover { filter: brightness(.96); }
+  .botao:disabled { opacity: .5; cursor: default; }
+
+  /* ---------- Janela do extrato ---------- */
+  .fundo-janela {
+    position: fixed; inset: 0;
+    background: rgba(20, 30, 26, .45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .fundo-janela.aberta { display: flex; }
+  .janela {
+    background: var(--branco);
+    border-radius: 16px;
+    max-width: 1000px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+  }
+  .janela-topo { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .janela h2 { font-size: 22px; margin: 0; }
+  .janela-sub { color: var(--texto-suave); font-size: 16px; margin: 4px 0 16px; }
+  .fechar {
+    border: none; background: var(--fundo);
+    width: 38px; height: 38px; border-radius: 50%;
+    font-size: 22px; cursor: pointer; color: var(--texto);
+    flex: none;
+  }
+  .tabela-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { padding: 10px 10px; text-align: right; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 14px; color: var(--texto-suave); font-weight: 600; }
+  tbody tr.atual td { background: var(--verde-claro); font-weight: 600; }
+  td.resultado { font-weight: 700; }
+  .conferivel {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    background: var(--fundo);
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .janela .acoes { margin-top: 18px; }
+  .status-pdf { font-size: 15px; color: var(--texto-suave); margin-top: 10px; min-height: 1em; }
+
+  .escondido { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+
+<div class="aviso">Demonstração · dados fictícios</div>
+
+<main class="pagina">
+
+  <!-- ===== Coluna do celular ===== -->
+  <section class="coluna-celular" aria-label="Conversa com a Assistente">
+    <div class="celular">
+      <div class="topo">
+        <div class="avatar" aria-hidden="true">A</div>
+        <div>
+          <div class="topo-nome">Assistente</div>
+          <div class="topo-status" id="status-topo">online</div>
+        </div>
+      </div>
+
+      <div class="conversa" id="conversa" aria-live="polite"></div>
+
+      <form class="envio" id="form-envio" autocomplete="off">
+        <label for="campo" class="sr">Mensagem</label>
+        <input id="campo" type="text" placeholder="Fale ou digite o que vendeu ou gastou">
+        <button type="button" class="botao-redondo escondido" id="botao-mic" aria-label="Falar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+        </button>
+        <button type="submit" class="botao-redondo" id="botao-enviar" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div>
+      <p class="exemplos-titulo">Exemplos da Jô (toque para enviar):</p>
+      <div class="exemplos" id="exemplos">
+        <button type="button" class="exemplo">vendi 3 bolos por 90 no pix</button>
+        <button type="button" class="exemplo">paguei 94 no mercado</button>
+        <button type="button" class="exemplo">recebi 60 em dinheiro da Dona Célia</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Painel ===== -->
+  <section class="painel" aria-label="Painel do dia">
+    <h1>Hoje, no negócio da Jô</h1>
+    <p class="painel-sub">Salgados e cosméticos</p>
+
+    <div class="numeros">
+      <div class="numero entrou">
+        <div class="numero-rotulo">Entrou</div>
+        <div class="numero-valor" id="v-entrou">R$ 0</div>
+      </div>
+      <div class="numero saiu">
+        <div class="numero-rotulo">Saiu</div>
+        <div class="numero-valor" id="v-saiu">R$ 0</div>
+      </div>
+      <div class="numero sobrou">
+        <div class="numero-rotulo">Sobrou</div>
+        <div class="numero-valor" id="v-sobrou">R$ 0</div>
+      </div>
+    </div>
+
+    <div class="casa">Casa: <b id="v-casa">R$ 0</b></div>
+
+    <div class="lista-titulo">Lançamentos de hoje</div>
+    <ul class="lista" id="lista"></ul>
+
+    <div class="acoes">
+      <button type="button" class="botao cheio" id="botao-resumo">Ouvir resumo do dia</button>
+      <button type="button" class="botao vazado" id="botao-extrato">Ver extrato do negócio</button>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Janela do extrato ===== -->
+<div class="fundo-janela" id="janela-extrato" role="dialog" aria-modal="true" aria-labelledby="titulo-extrato">
+  <div class="janela">
+    <div class="janela-topo">
+      <div>
+        <h2 id="titulo-extrato">Extrato do Negócio</h2>
+        <p class="janela-sub">Josiane (Jô) · Salgados e cosméticos</p>
+      </div>
+      <button type="button" class="fechar" id="fechar-extrato" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="tabela-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Receita Pix</th>
+            <th>Receita em dinheiro</th>
+            <th>Receita total</th>
+            <th>Despesas</th>
+            <th>Resultado</th>
+            <th>Retirada para casa</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-extrato"></tbody>
+      </table>
+    </div>
+
+    <p class="conferivel">Conferível com o extrato bancário oficial: vendas por Pix batem com o extrato; vendas em dinheiro têm recibo.</p>
+
+    <div class="acoes">
+      <button type="button" class="botao cheio" id="botao-pdf">Baixar PDF</button>
+    </div>
+    <div class="status-pdf" id="status-pdf" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= Dados ================= */
+  // Meses fictícios fixos (Set, Out, Nov de 2026).
+  var MESES_FIXOS = [
+    { mes: "Set/26", pix: 4380, dinheiro: 1230, despesas: 3420, retirada: 2000 },
+    { mes: "Out/26", pix: 4660, dinheiro: 1320, despesas: 3250, retirada: 2100 },
+    { mes: "Nov/26", pix: 4870, dinheiro: 1370, despesas: 3180, retirada: 2150 }
+  ];
+
+  // Lançamentos confirmados do dia.
+  var lancamentos = [];
+  var proximoId = 1;
+  var ocupado = false;
+
+  /* ================= Utilidades ================= */
+  function arred(v) { return Math.round(v * 100) / 100; }
+
+  function fmt(v) {
+    v = arred(v || 0);
+    var neg = v < 0;
+    v = Math.abs(v);
+    var inteiro = Math.abs(v % 1) < 0.005;
+    return (neg ? "-R$ " : "R$ ") + v.toLocaleString("pt-BR", {
+      minimumFractionDigits: inteiro ? 0 : 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function hora() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function el(tag, cls, texto) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  function semAcento(s) {
+    return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+
+  /* ================= Contas (sempre por código) ================= */
+  function totaisDoDia() {
+    var entrou = 0, saiu = 0, casa = 0, pix = 0, dinheiro = 0;
+    lancamentos.forEach(function (l) {
+      if (l.destino === "negocio") {
+        if (l.tipo === "entrada") {
+          entrou += l.valor;
+          if (l.meio === "pix") pix += l.valor;
+          else if (l.meio === "dinheiro") dinheiro += l.valor;
+        } else if (l.tipo === "saida") {
+          saiu += l.valor;
+        }
+      } else if (l.destino === "casa" && l.tipo === "saida") {
+        casa += l.valor;
+      }
+    });
+    return {
+      entrou: arred(entrou),
+      saiu: arred(saiu),
+      sobrou: arred(entrou - saiu),
+      casa: arred(casa),
+      pix: arred(pix),
+      dinheiro: arred(dinheiro)
+    };
+  }
+
+  /* ================= Painel ================= */
+  var vEntrou = document.getElementById("v-entrou");
+  var vSaiu = document.getElementById("v-saiu");
+  var vSobrou = document.getElementById("v-sobrou");
+  var vCasa = document.getElementById("v-casa");
+  var lista = document.getElementById("lista");
+
+  function atualizarPainel() {
+    var t = totaisDoDia();
+    vEntrou.textContent = fmt(t.entrou);
+    vSaiu.textContent = fmt(t.saiu);
+    vSobrou.textContent = fmt(t.sobrou);
+    vCasa.textContent = fmt(t.casa);
+
+    lista.textContent = "";
+    if (!lancamentos.length) {
+      lista.appendChild(el("li", "vazio", "Nenhum lançamento ainda."));
+      return;
+    }
+    lancamentos.slice().reverse().forEach(function (l) {
+      var li = el("li");
+      var esq = el("div", "item-desc");
+      esq.appendChild(el("span", null, l.descricao));
+      var meta = [l.hora, nomeDestino(l.destino), nomeMeio(l.meio)];
+      if (l.cliente) meta.push(l.cliente);
+      esq.appendChild(el("span", "item-meta", meta.filter(Boolean).join(" · ")));
+      var mais = l.tipo === "entrada";
+      var dir = el("span", "item-valor " + (mais ? "mais" : "menos"), (mais ? "+ " : "− ") + fmt(l.valor));
+      li.appendChild(esq);
+      li.appendChild(dir);
+      lista.appendChild(li);
+    });
+  }
+
+  function nomeDestino(d) { return d === "negocio" ? "Negócio" : d === "casa" ? "Casa" : ""; }
+  function nomeMeio(m) { return m === "pix" ? "Pix" : m === "dinheiro" ? "Dinheiro" : m === "cartao" ? "Cartão" : ""; }
+
+  /* ================= Chat ================= */
+  var conversa = document.getElementById("conversa");
+
+  function rolar() { conversa.scrollTop = conversa.scrollHeight; }
+
+  function rodape(minha) {
+    var r = el("div", "rodape-balao");
+    r.appendChild(el("span", null, hora()));
+    if (minha) {
+      var t = el("span", "tiques", "✓✓");
+      t.setAttribute("aria-label", "lida");
+      r.appendChild(t);
+    }
+    return r;
+  }
+
+  function msgEu(texto) {
+    var b = el("div", "balao eu");
+    b.appendChild(el("div", null, texto));
+    b.appendChild(rodape(true));
+    conversa.appendChild(b);
+    rolar();
+  }
+
+  function msgDela(texto) {
+    var b = el("div", "balao dela");
+    b.appendChild(el("div", null, texto));
+    b.appendChild(rodape(false));
+    conversa.appendChild(b);
+    rolar();
+    return b;
+  }
+
+  // Balão com botões de escolha. Retorna uma Promise com o valor escolhido.
+  function msgComBotoes(texto, opcoes) {
+    return new Promise(function (resolve) {
+      var b = el("div", "balao dela");
+      b.appendChild(el("div", null, texto));
+      var caixa = el("div", "botoes-chat");
+      var botoes = opcoes.map(function (op) {
+        var bt = el("button", "botao-chat", op.rotulo);
+        bt.type = "button";
+        bt.addEventListener("click", function () {
+          botoes.forEach(function (x) { x.disabled = true; });
+          bt.classList.add("escolhido");
+          resolve(op.valor);
+        });
+        caixa.appendChild(bt);
+        return bt;
+      });
+      b.appendChild(caixa);
+      b.appendChild(rodape(false));
+      conversa.appendChild(b);
+      rolar();
+    });
+  }
+
+  function msgRecibo(l) {
+    var b = el("div", "balao dela");
+    var r = el("div", "recibo");
+    r.appendChild(el("div", "recibo-titulo", "Recibo"));
+    var linhas = [
+      ["Cliente", l.cliente || "Cliente"],
+      ["Referente a", l.descricao],
+      ["Pagamento", nomeMeio(l.meio) || "Dinheiro"],
+      ["Data", new Date().toLocaleDateString("pt-BR") + " " + l.hora],
+      ["Recebido por", "Josiane (Jô)"]
+    ];
+    linhas.forEach(function (p) {
+      var ln = el("div", "recibo-linha");
+      ln.appendChild(el("span", null, p[0]));
+      ln.appendChild(el("span", null, p[1]));
+      r.appendChild(ln);
+    });
+    var v = el("div", "recibo-linha");
+    v.appendChild(el("span", null, "Valor"));
+    v.appendChild(el("span", "recibo-valor", fmt(l.valor)));
+    r.appendChild(v);
+    b.appendChild(r);
+    b.appendChild(rodape(false));
+    conversa.appendChild(b);
+    rolar();
+  }
+
+  var digitandoEl = null;
+  function mostrarDigitando() {
+    esconderDigitando();
+    digitandoEl = el("div", "balao digitando", "digitando…");
+    conversa.appendChild(digitandoEl);
+    rolar();
+  }
+  function esconderDigitando() {
+    if (digitandoEl && digitandoEl.parentNode) digitandoEl.parentNode.removeChild(digitandoEl);
+    digitandoEl = null;
+  }
+
+  /* ================= Balão de áudio ================= */
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>';
+  var STOP = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+
+  function msgAudio(texto) {
+    var b = el("div", "balao dela");
+    var linha = el("div", "audio");
+    var bt = el("button", "audio-play");
+    bt.type = "button";
+    bt.setAttribute("aria-label", "Ouvir");
+    bt.innerHTML = PLAY;
+    var ondas = el("div", "audio-ondas");
+    var alturas = [8, 14, 20, 12, 22, 16, 10, 18, 24, 14, 9, 17, 21, 12, 8, 15, 19, 11, 22, 13, 9, 16];
+    alturas.forEach(function (h) { var i = el("i"); i.style.height = h + "px"; ondas.appendChild(i); });
+    var seg = Math.max(4, Math.round(texto.split(/\s+/).length / 2.6));
+    var tempo = el("span", "audio-tempo", "0:" + String(seg).padStart(2, "0"));
+    linha.appendChild(bt);
+    linha.appendChild(ondas);
+    linha.appendChild(tempo);
+    b.appendChild(linha);
+
+    var tr = el("div", "transcricao");
+    tr.appendChild(el("b", null, "Transcrição"));
+    tr.appendChild(document.createTextNode(texto));
+    b.appendChild(tr);
+    b.appendChild(rodape(false));
+    conversa.appendChild(b);
+    rolar();
+
+    // Esconde o botão de play se não houver voz disponível.
+    if (!voz.disponivel()) bt.classList.add("escondido");
+
+    function marcar(tocando) {
+      ondas.classList.toggle("tocando", tocando);
+      bt.innerHTML = tocando ? STOP : PLAY;
+      bt.setAttribute("aria-label", tocando ? "Parar" : "Ouvir");
+    }
+    bt.addEventListener("click", function () {
+      if (ondas.classList.contains("tocando")) { voz.parar(); marcar(false); return; }
+      marcar(true);
+      voz.falar(texto).then(function () { marcar(false); }, function () { marcar(false); });
+    });
+    return { tocar: function () { bt.click(); } };
+  }
+
+  /* ================= Interpretação ================= */
+  // Números por extenso (modo de reserva).
+  var UNID = { zero:0, um:1, uma:1, dois:2, duas:2, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9,
+    dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17,
+    dezoito:18, dezenove:19 };
+  var DEZ = { vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90 };
+  var CENT = { cem:100, cento:100, duzentos:200, duzentas:200, trezentos:300, trezentas:300, quatrocentos:400,
+    quatrocentas:400, quinhentos:500, quinhentas:500, seiscentos:600, seiscentas:600, setecentos:700,
+    setecentas:700, oitocentos:800, oitocentas:800, novecentos:900, novecentas:900 };
+
+  function extensoParaNumero(frase) {
+    var p = semAcento(frase.toLowerCase()).replace(/[^a-z\s]/g, " ").split(/\s+/);
+    var melhor = null, atual = null, mil = 0;
+    function fechar() {
+      if (atual !== null || mil) {
+        var v = mil + (atual || 0);
+        if (melhor === null || v > melhor) melhor = v;
+      }
+      atual = null; mil = 0;
+    }
+    for (var i = 0; i < p.length; i++) {
+      var w = p[i];
+      if (w in CENT) { atual = (atual || 0) + CENT[w]; }
+      else if (w in DEZ) { atual = (atual || 0) + DEZ[w]; }
+      else if (w in UNID) { atual = (atual || 0) + UNID[w]; }
+      else if (w === "mil") { mil += (atual || 1) * 1000; atual = null; }
+      else if (w === "e" && (atual !== null || mil)) { continue; }
+      else { fechar(); }
+    }
+    fechar();
+    return melhor;
+  }
+
+  function lerValor(frase) {
+    // Prioriza números escritos com dígitos. Usa o maior valor citado
+    // quando há "por"/"de" (ex.: "3 bolos por 90" -> 90).
+    var t = frase.replace(/r\$\s*/gi, "");
+    var achados = t.match(/\d+(?:[.,]\d{1,2})?/g);
+    if (achados && achados.length) {
+      var nums = achados.map(function (n) {
+        // "1.230" (milhar) vs "12,50" (centavos)
+        if (/^\d{1,3}\.\d{3}$/.test(n)) return parseFloat(n.replace(".", ""));
+        return parseFloat(n.replace(",", "."));
+      });
+      var m = frase.toLowerCase().match(/(?:por|de|no valor de|valor)\s+r?\$?\s*(\d+(?:[.,]\d{1,2})?)/);
+      if (m) return parseFloat(m[1].replace(",", "."));
+      return Math.max.apply(null, nums);
+    }
+    return extensoParaNumero(frase);
+  }
+
+  var PALAVRAS_NEGOCIO = ["ingrediente", "fornecedor", "embalage", "farinha", "oleo", "material", "materia",
+    "estoque", "mercadoria", "revenda", "cosmetico", "gas", "frete", "massa", "recheio"];
+
+  function regrasSimples(frase) {
+    var f = semAcento(frase.toLowerCase());
+    var tipo = "nenhum";
+    if (/\b(vendi|vendeu|vendemos|recebi|recebeu|ganhei|entrou)\b/.test(f)) tipo = "entrada";
+    else if (/\b(paguei|pagou|comprei|comprou|gastei|gastou|saiu|dei)\b/.test(f)) tipo = "saida";
+
+    var valor = lerValor(frase);
+    if (valor === null || isNaN(valor) || valor <= 0) tipo = "nenhum";
+
+    var meio = null;
+    if (/\bpix\b/.test(f)) meio = "pix";
+    else if (/\bcart(ao|oes)\b|\bdebito\b|\bcredito\b/.test(f)) meio = "cartao";
+    else if (/\bdinheiro\b|\bespecie\b|\bvivo\b/.test(f)) meio = "dinheiro";
+
+    var destino;
+    if (tipo === "entrada") destino = "negocio";
+    else if (tipo === "saida") {
+      var neg = PALAVRAS_NEGOCIO.some(function (w) { return f.indexOf(w) >= 0; });
+      destino = (neg && !/\bmercado\b/.test(f)) ? "negocio" : "duvida";
+    } else destino = "duvida";
+
+    var cliente = null;
+    var mc = frase.match(/(?:^|\s)(?:da|do|de|pra|para)\s+((?:[Dd]ona|[Ss]eu|[Ss]r\.?|[Ss]ra\.?)\s+[A-Za-zÀ-ú]+|[A-ZÀ-Ú][A-Za-zÀ-ú]+)/);
+    if (mc && tipo === "entrada") cliente = mc[1];
+
+    return {
+      tipo: tipo,
+      valor: valor,
+      descricao: descricaoCurta(frase, tipo),
+      meio: meio,
+      destino: destino,
+      cliente: cliente
+    };
+  }
+
+  var IGNORAR = ["vendi", "vendeu", "vendemos", "recebi", "recebeu", "ganhei", "entrou", "paguei", "pagou",
+    "comprei", "comprou", "gastei", "gastou", "saiu", "dei", "a", "o", "as", "os", "um", "uma", "de", "da", "do",
+    "das", "dos", "no", "na", "nos", "nas", "em", "por", "pra", "para", "com", "e", "reais", "real", "pix",
+    "dinheiro", "cartao", "debito", "credito", "hoje", "agora", "mil", "dona", "seu", "casa"];
+
+  function descricaoCurta(frase, tipo) {
+    var f = semAcento(frase.toLowerCase());
+    if (tipo === "saida" && /\bmercado\b/.test(f)) return "Mercado";
+    // Primeira palavra que não é verbo, número, preposição nem nome próprio.
+    var palavras = frase.split(/\s+/);
+    var item = null;
+    for (var i = 0; i < palavras.length; i++) {
+      var w = palavras[i].replace(/[^A-Za-zÀ-ú]/g, "");
+      var b = semAcento(w.toLowerCase());
+      if (!w || w.length < 3) continue;
+      if (/^[A-ZÀ-Ú]/.test(w) && i > 0) continue; // nome (ex.: Célia)
+      if (IGNORAR.indexOf(b) >= 0 || b in UNID || b in DEZ || b in CENT) continue;
+      item = b;
+      break;
+    }
+    if (tipo === "entrada") return item ? "Venda de " + item : "Venda";
+    if (tipo === "saida") return item ? item.charAt(0).toUpperCase() + item.slice(1) : "Gasto";
+    return "Lançamento";
+  }
+
+  var ia = null; // IA (quando conectada)
+
+  var INSTRUCAO = [
+    "Você interpreta mensagens curtas de uma empreendedora brasileira (vende salgados e revende cosméticos).",
+    "Responda SOMENTE com um objeto JSON, sem texto antes ou depois, neste formato:",
+    '{"tipo":"entrada|saida|nenhum","valor":numero,"descricao":"texto curto","meio":"pix|dinheiro|cartao|null","destino":"negocio|casa|duvida","cliente":"nome ou null"}',
+    "Regras:",
+    "- tipo: \"entrada\" para venda/recebimento, \"saida\" para pagamento/compra/gasto, \"nenhum\" se não for uma movimentação de dinheiro.",
+    "- valor: número em reais. Valores por extenso viram número (\"noventa e quatro\" -> 94). Em \"3 bolos por 90\", o valor é 90.",
+    "- descricao: até 4 palavras, em português, começando com maiúscula (ex.: \"Venda de bolos\", \"Mercado\").",
+    "- meio: pix, dinheiro ou cartao; null se não for dito.",
+    "- destino: venda é SEMPRE \"negocio\". Mercado ou gasto ambíguo é \"duvida\". Gasto claramente do negócio (ingredientes, embalagens, mercadoria para revenda) é \"negocio\". Gasto claramente pessoal/da casa (conta de luz da casa, escola dos filhos) é \"casa\".",
+    "- cliente: nome da pessoa que pagou, se citado (ex.: \"Dona Célia\"); senão null.",
+    "Não faça contas. Não some nada.",
+    "",
+    "Mensagem: "
+  ].join("\n");
+
+  function normalizar(r, frase) {
+    // Garante formato e valores aceitos; qualquer coisa estranha cai nas regras.
+    if (!r || typeof r !== "object") return regrasSimples(frase);
+    var tipo = String(r.tipo || "").toLowerCase();
+    tipo = tipo === "saída" ? "saida" : tipo;
+    if (["entrada", "saida", "nenhum"].indexOf(tipo) < 0) tipo = "nenhum";
+
+    var valor = typeof r.valor === "number" ? r.valor : parseFloat(String(r.valor || "").replace(",", "."));
+    if (!isFinite(valor) || valor <= 0) { valor = null; if (tipo !== "nenhum") tipo = "nenhum"; }
+
+    var meio = r.meio == null ? null : semAcento(String(r.meio).toLowerCase());
+    if (["pix", "dinheiro", "cartao"].indexOf(meio) < 0) meio = null;
+
+    var destino = semAcento(String(r.destino || "").toLowerCase());
+    if (["negocio", "casa", "duvida"].indexOf(destino) < 0) destino = "duvida";
+    if (tipo === "entrada") destino = "negocio"; // venda é sempre negócio
+
+    var cliente = r.cliente && String(r.cliente).toLowerCase() !== "null" ? String(r.cliente).slice(0, 40) : null;
+    var descricao = String(r.descricao || "").trim().slice(0, 40) || descricaoCurta(frase, tipo);
+
+    return { tipo: tipo, valor: valor, descricao: descricao, meio: meio, destino: destino, cliente: cliente };
+  }
+
+  function interpretar(frase) {
+    if (!ia) return Promise.resolve(regrasSimples(frase));
+    return ia.json(INSTRUCAO + frase, { modelTier: "quick" })
+      .then(function (r) { return normalizar(r, frase); })
+      .catch(function (e) {
+        if (e && (e.code === "not_granted" || e.code === "sampling_disabled" ||
+            e.code === "not_declared" || e.code === "capability_disabled" || e.code === "capability_removed")) {
+          ia = null; // passa para o modo de reserva de vez
+        }
+        return regrasSimples(frase);
+      });
+  }
+
+  /* ================= Fluxo da conversa ================= */
+  function registrar(r) {
+    var l = {
+      id: proximoId++,
+      tipo: r.tipo,
+      valor: arred(r.valor),
+      descricao: r.descricao,
+      meio: r.meio,
+      destino: r.destino,
+      cliente: r.cliente,
+      hora: hora()
+    };
+    lancamentos.push(l);
+    atualizarPainel();
+    return l;
+  }
+
+  function confirmar(l) {
+    var verbo = l.tipo === "entrada" ? "Anotei a entrada de " : "Anotei a saída de ";
+    var onde = l.destino === "casa" ? " (casa)" : " (negócio)";
+    var meio = l.meio ? ", no " + nomeMeio(l.meio).toLowerCase() : "";
+    if (l.meio === "dinheiro") meio = ", em dinheiro";
+    msgDela(verbo + fmt(l.valor) + meio + onde + ".");
+  }
+
+  function travar(sim) {
+    ocupado = sim;
+    campo.disabled = sim;
+    document.getElementById("botao-enviar").disabled = sim;
+    botaoMic.disabled = sim;
+    Array.prototype.forEach.call(document.querySelectorAll(".exemplo"), function (b) { b.disabled = sim; });
+  }
+
+  function processar(frase) {
+    frase = (frase || "").trim();
+    if (!frase || ocupado) return;
+    travar(true);
+    msgEu(frase);
+    mostrarDigitando();
+
+    interpretar(frase).then(function (r) {
+      esconderDigitando();
+
+      if (r.tipo === "nenhum" || !r.valor) {
+        msgDela("Não entendi o valor. Pode dizer, por exemplo: \"vendi 3 bolos por 90 no pix\".");
+        travar(false);
+        return;
+      }
+
+      if (r.destino === "duvida") {
+        // Libera os controles de entrada só depois da escolha.
+        return msgComBotoes("Esses " + fmt(r.valor) + " foram para a casa ou para o negócio?", [
+          { rotulo: "Casa", valor: "casa" },
+          { rotulo: "Negócio", valor: "negocio" }
+        ]).then(function (escolha) {
+          r.destino = escolha;
+          var l = registrar(r);
+          confirmar(l);
+          travar(false);
+        });
+      }
+
+      var l = registrar(r);
+      confirmar(l);
+
+      if (l.tipo === "entrada" && l.meio === "dinheiro") {
+        var quem = l.cliente ? " para " + l.cliente : " para a cliente";
+        return msgComBotoes("Quer mandar recibo" + quem + "?", [
+          { rotulo: "Mandar recibo", valor: "sim" },
+          { rotulo: "Agora não", valor: "nao" }
+        ]).then(function (resp) {
+          if (resp === "sim") msgRecibo(l);
+          travar(false);
+        });
+      }
+
+      travar(false);
+    }).catch(function () {
+      esconderDigitando();
+      msgDela("Tive um problema aqui. Pode repetir?");
+      travar(false);
+    });
+  }
+
+  /* ================= Resumo do dia ================= */
+  function textoResumo() {
+    var t = totaisDoDia();
+    return "Hoje entraram " + fmt(t.entrou) + " no negócio e saíram " + fmt(t.saiu) +
+      ". Sobraram " + fmt(t.sobrou) + ". A casa usou " + fmt(t.casa) + ".";
+  }
+
+  document.getElementById("botao-resumo").addEventListener("click", function () {
+    var texto = textoResumo();
+    var a = msgAudio(texto);
+    if (voz.disponivel()) a.tocar(); // fala em voz alta (dentro do clique)
+  });
+
+  /* ================= Extrato ================= */
+  function linhaMes(m) {
+    var total = m.pix + m.dinheiro + (m.outros || 0);
+    return {
+      mes: m.mes,
+      pix: m.pix,
+      dinheiro: m.dinheiro,
+      total: arred(total),
+      despesas: m.despesas,
+      resultado: arred(total - m.despesas),
+      retirada: m.retirada
+    };
+  }
+
+  function linhasExtrato() {
+    var t = totaisDoDia();
+    var dez = {
+      mes: "Dez/26 (até hoje)",
+      pix: t.pix,
+      dinheiro: t.dinheiro,
+      outros: arred(t.entrou - t.pix - t.dinheiro), // ex.: cartão
+      despesas: t.saiu,
+      retirada: t.casa
+    };
+    return MESES_FIXOS.map(linhaMes).concat([linhaMes(dez)]);
+  }
+
+  var janela = document.getElementById("janela-extrato");
+  var corpo = document.getElementById("corpo-extrato");
+  var statusPdf = document.getElementById("status-pdf");
+
+  function abrirExtrato() {
+    corpo.textContent = "";
+    var linhas = linhasExtrato();
+    linhas.forEach(function (l, i) {
+      var tr = el("tr", i === linhas.length - 1 ? "atual" : null);
+      [l.mes, fmt(l.pix), fmt(l.dinheiro), fmt(l.total), fmt(l.despesas)].forEach(function (v) {
+        tr.appendChild(el("td", null, v));
+      });
+      tr.appendChild(el("td", "resultado", fmt(l.resultado)));
+      tr.appendChild(el("td", null, fmt(l.retirada)));
+      corpo.appendChild(tr);
+    });
+    statusPdf.textContent = "";
+    janela.classList.add("aberta");
+    document.getElementById("fechar-extrato").focus();
+  }
+
+  function fecharExtrato() { janela.classList.remove("aberta"); }
+
+  document.getElementById("botao-extrato").addEventListener("click", abrirExtrato);
+  document.getElementById("fechar-extrato").addEventListener("click", fecharExtrato);
+  janela.addEventListener("click", function (e) { if (e.target === janela) fecharExtrato(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && janela.classList.contains("aberta")) {
+      e.preventDefault(); // não interrompe uma leitura em voz alta
+      fecharExtrato();
+    }
+  });
+
+  /* ----- PDF (jsPDF carregado só no clique) ----- */
+  var jspdfPromessa = null;
+  function carregarJsPDF() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (jspdfPromessa) return jspdfPromessa;
+    jspdfPromessa = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+      s.onload = function () {
+        if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+        else reject(new Error("jsPDF"));
+      };
+      s.onerror = function () { jspdfPromessa = null; reject(new Error("jsPDF")); };
+      document.head.appendChild(s);
+    });
+    return jspdfPromessa;
+  }
+
+  // jsPDF usa fontes padrão sem acentos completos em alguns leitores: troca o
+  // sinal de menos tipográfico e mantém o restante (Helvetica cobre Latin-1).
+  function txt(s) { return String(s).replace(/−/g, "-"); }
+
+  function montarPdf(JsPDF) {
+    var doc = new JsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    var verde = [11, 122, 91];
+    var x0 = 40, y = 50;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(31, 42, 38);
+    doc.text("Extrato do Negócio", x0, y);
+    y += 20;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(93, 107, 102);
+    doc.text("Josiane (Jô) · Salgados e cosméticos · Emitido em " + new Date().toLocaleDateString("pt-BR"), x0, y);
+    y += 14;
+    doc.text("Demonstração · dados fictícios", x0, y);
+    y += 26;
+
+    var cols = ["Mês", "Receita Pix", "Receita em dinheiro", "Receita total", "Despesas", "Resultado", "Retirada para casa"];
+    var larg = [130, 95, 125, 100, 95, 95, 120];
+    var alt = 24;
+
+    // cabeçalho
+    doc.setFillColor(verde[0], verde[1], verde[2]);
+    doc.rect(x0, y, larg.reduce(function (a, b) { return a + b; }, 0), alt, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(255, 255, 255);
+    var x = x0;
+    cols.forEach(function (c, i) {
+      if (i === 0) doc.text(c, x + 6, y + 16);
+      else doc.text(c, x + larg[i] - 6, y + 16, { align: "right" });
+      x += larg[i];
+    });
+    y += alt;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    var linhas = linhasExtrato();
+    linhas.forEach(function (l, li) {
+      var atual = li === linhas.length - 1;
+      if (atual) {
+        doc.setFillColor(230, 244, 238);
+        doc.rect(x0, y, larg.reduce(function (a, b) { return a + b; }, 0), alt, "F");
+        doc.setFont("helvetica", "bold");
+      }
+      doc.setTextColor(31, 42, 38);
+      var vals = [l.mes, fmt(l.pix), fmt(l.dinheiro), fmt(l.total), fmt(l.despesas), fmt(l.resultado), fmt(l.retirada)];
+      var xx = x0;
+      vals.forEach(function (v, i) {
+        if (i === 0) doc.text(txt(v), xx + 6, y + 16);
+        else doc.text(txt(v), xx + larg[i] - 6, y + 16, { align: "right" });
+        xx += larg[i];
+      });
+      doc.setDrawColor(223, 229, 226);
+      doc.line(x0, y + alt, x0 + larg.reduce(function (a, b) { return a + b; }, 0), y + alt);
+      if (atual) doc.setFont("helvetica", "normal");
+      y += alt;
+    });
+
+    y += 26;
+    doc.setFontSize(11);
+    doc.setTextColor(31, 42, 38);
+    var frase = "Conferível com o extrato bancário oficial: vendas por Pix batem com o extrato; vendas em dinheiro têm recibo.";
+    doc.text(doc.splitTextToSize(frase, 740), x0, y);
+
+    return doc.output("blob");
+  }
+
+  var downloads = null; // salvamento externo (opcional)
+
+  function baixarNavegador(blob, nome) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+
+  var botaoPdf = document.getElementById("botao-pdf");
+  botaoPdf.addEventListener("click", function () {
+    botaoPdf.disabled = true;
+    statusPdf.textContent = "Preparando o PDF…";
+    var nome = "extrato-do-negocio.pdf";
+    carregarJsPDF().then(function (JsPDF) {
+      var blob = montarPdf(JsPDF);
+      if (downloads) {
+        return downloads.save({ filename: nome, data: blob }).then(function () {
+          statusPdf.textContent = "PDF salvo.";
+        }, function (e) {
+          statusPdf.textContent = (e && e.code === "declined") ? "Download cancelado." : "Não foi possível salvar o PDF aqui.";
+        });
+      }
+      baixarNavegador(blob, nome);
+      statusPdf.textContent = "PDF baixado.";
+    }).catch(function () {
+      statusPdf.textContent = "Não consegui gerar o PDF agora. Verifique a conexão.";
+    }).then(function () {
+      botaoPdf.disabled = false;
+    });
+  });
+
+  /* ================= Voz (fala em voz alta) ================= */
+  var voz = (function () {
+    var tts = null;
+    var nativa = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
+
+    function vozPtBr() {
+      var vs = window.speechSynthesis.getVoices() || [];
+      return vs.find(function (v) { return /pt[-_]BR/i.test(v.lang); }) ||
+             vs.find(function (v) { return /^pt/i.test(v.lang); }) || null;
+    }
+
+    return {
+      disponivel: function () { return !!tts || nativa; },
+      falar: function (texto) {
+        if (tts) {
+          return tts.speak(texto, { language: "pt-BR" }).catch(function (e) {
+            if (e && e.code === "not_granted") { tts = null; }
+            throw e;
+          });
+        }
+        if (nativa) {
+          return new Promise(function (resolve, reject) {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(texto);
+            u.lang = "pt-BR";
+            var v = vozPtBr();
+            if (v) u.voice = v;
+            u.rate = 0.95;
+            u.onend = function () { resolve(); };
+            u.onerror = function () { reject(); };
+            window.speechSynthesis.speak(u);
+          });
+        }
+        return Promise.reject();
+      },
+      parar: function () {
+        if (tts) { tts.stop().catch(function () {}); return; }
+        if (nativa) window.speechSynthesis.cancel();
+      }
+    };
+  })();
+
+  /* ================= Microfone ================= */
+  var campo = document.getElementById("campo");
+  var botaoMic = document.getElementById("botao-mic");
+  var statusTopo = document.getElementById("status-topo");
+
+  var mic = { tipo: null, ditado: null, rec: null, ouvindo: false, base: "" };
+
+  function marcarMic(ouvindo) {
+    mic.ouvindo = ouvindo;
+    botaoMic.classList.toggle("ouvindo", ouvindo);
+    botaoMic.setAttribute("aria-label", ouvindo ? "Parar de ouvir" : "Falar");
+    statusTopo.textContent = ouvindo ? "ouvindo…" : "online";
+  }
+
+  function esconderMic() {
+    botaoMic.classList.add("escondido");
+    mic.tipo = null;
+  }
+
+  // Web Speech API do navegador .
+  function prepararMicNavegador() {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!R) { esconderMic(); return; }
+    var rec = new R();
+    rec.lang = "pt-BR";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = function (ev) {
+      var final = "", parcial = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (r.isFinal) final += r[0].transcript; else parcial += r[0].transcript;
+      }
+      if (final) mic.base = (mic.base + " " + final).trim();
+      campo.value = (mic.base + " " + parcial).trim();
+    };
+    rec.onerror = function (ev) {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") esconderMic();
+    };
+    rec.onend = function () {
+      marcarMic(false);
+      var t = campo.value.trim();
+      if (t) { campo.value = ""; processar(t); }
+    };
+    mic.tipo = "navegador";
+    mic.rec = rec;
+    botaoMic.classList.remove("escondido");
+  }
+
+  botaoMic.addEventListener("click", function () {
+    if (ocupado) return;
+    if (mic.tipo === "navegador") {
+      if (mic.ouvindo) { mic.rec.stop(); return; }
+      mic.base = ""; campo.value = "";
+      try { mic.rec.start(); marcarMic(true); } catch (e) { marcarMic(false); }
+    }
+  });
+
+  /* ================= Envio ================= */
+  document.getElementById("form-envio").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (mic.ouvindo) return;
+    var t = campo.value;
+    campo.value = "";
+    processar(t);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".exemplo"), function (b) {
+    b.addEventListener("click", function () { processar(b.textContent); });
+  });
+
+  /* ================= Início ================= */
+  atualizarPainel();
+  msgDela("Oi, Jô! Me conte o que vendeu ou gastou hoje. Pode falar ou digitar.");
+
+  prepararMicNavegador();
+})();
+</script>
+</body>
+</html>
