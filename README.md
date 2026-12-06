@@ -76,9 +76,11 @@ credito-sem-barreiras/
 
 - **Protótipo e código:** este repositório (`demo/` e `prototipo/`)
     
-- **Pitch (slides):** [Visualizar no Canva](https://canva.link/26vks7vlxppfs78 "null")
-    
-- **Persona (Figma):** [Visualizar no Figma](https://www.figma.com/design/HXctjMUqNh43bpd7nfNflF/Tech-winx---Hackaton?node-id=111-2 "null")
+- **Pitch (slides):** [Visualizar no Canva](https://canva.link/26vks7v1xppfs78 "null")
+
+- **Persona (Figma):** [Visualizar no Figma](https://www.figma.com/design/HXctjMUqNh43bpd7nfNflF/Tech-winx---Hackaton?node-id=120-566&t=0hNu25Jt6gyl8Am8-4 "null")
+
+- **Persona (Figma):** [Visualizar no Figma](https://www.figma.com/design/HXctjMUqNh43bpd7nfNflF/Tech-winx---Hackaton?node-id=120-566&t=0hNu25Jt6gyl8Am8-4 "null")
     
 - **Documentação técnica:** [`docs/arquitetura.md`](docs/arquitetura.md "null")
     
