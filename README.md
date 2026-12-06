@@ -36,9 +36,9 @@ Este repositório contém a **demo e o protótipo navegável** do hackathon, rod
 
 - **Demo interativa:** abra `demo/index.html` _(use o **Google Chrome** para falar pelo microfone)_.
     
-- **Protótipo animado:** abra `prototipo/index.html`.
+- **Vídeo da demo (30s):** abra `prototipo/index.html`.
     
-- **Vídeo de demonstração:** `prototipo/ponte-prototipo.mp4`.
+- **Arquivo do vídeo:** `prototipo/regia-demo.mp4`.
     
 
 > _Demonstração com dados fictícios baseados na persona Josiane._
@@ -51,8 +51,8 @@ credito-sem-barreiras/
 │   ├── persona.png                 # Persona Josiane
 │   └── prototipo.png               # Prévia visual do protótipo
 ├── prototipo/
-│   ├── index.html                  # Protótipo animado do fluxo
-│   └── ponte-prototipo.mp4         # Vídeo demo
+│   ├── index.html                  # Página do vídeo da demo
+│   └── regia-demo.mp4              # Vídeo da demo (30s)
 └── README.md
 ```
 
