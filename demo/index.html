@@ -262,6 +262,13 @@
   .p-barra.amarela { background: #f7ecd0; }
   .p-barra.amarela i { background: var(--amarelo); }
   .p-mini { font-size: 10.5px; color: var(--cinza); }
+  .p-termo-nivel { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; margin-bottom: 4px; }
+  .p-termo-nivel b { font-size: 15px; }
+  .p-termo-lista { list-style: none; margin: 8px 0 6px; padding: 0; display: grid; gap: 4px; }
+  .p-termo-lista li { display: flex; gap: 7px; align-items: center; font-size: 12px; color: #2b3a35; }
+  .p-termo-lista li i { width: 15px; height: 15px; border-radius: 4px; flex: none; display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; }
+  .p-termo-lista li.ok i { background: #1f9d55; color: #fff; }
+  .p-termo-lista li.falta i { background: #e7e5df; }
   .p-card .p-sub-texto { font-size: 12px; color: #3b4945; }
   .p-botao-extrato {
     display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -390,6 +397,9 @@
         <button type="button" class="exemplo">recebi 60 em dinheiro da Dona Célia</button>
         <button type="button" class="exemplo">me manda o resumo da semana</button>
         <button type="button" class="exemplo">quero o pdf do mês</button>
+        <button type="button" class="exemplo">como estou pra pedir crédito?</button>
+        <button type="button" class="exemplo">tem alguma conta pra vencer?</button>
+        <button type="button" class="exemplo">queria pegar R$ 3.000 emprestado</button>
       </div>
     </div>
   </section>
@@ -451,10 +461,12 @@
           <div id="n-hoje"></div>
         </div>
         <div class="p-card">
-          <div class="p-card-tit">Pedir crédito</div>
-          <p>Você está <b>quase pronta</b>. Com mais 1 mês anotando assim, seu histórico já ajuda a pedir microcrédito.</p>
-          <div class="p-barra amarela"><i style="width:100%"></i></div>
-          <div class="p-mini">Indicador da Régia. Não é score de crédito.</div>
+          <div class="p-card-tit">Pedir crédito · Termômetro</div>
+          <div class="p-termo-nivel"><b id="t-nivel"></b><span id="t-conta"></span></div>
+          <div class="p-barra amarela"><i id="t-barra"></i></div>
+          <p id="t-texto"></p>
+          <ul class="p-termo-lista" id="t-lista"></ul>
+          <div class="p-mini">Indicador da Régia. Mede o quanto você está preparada. Não é score e não garante crédito.</div>
         </div>
         <button type="button" class="p-botao-extrato" id="botao-extrato">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 13h6M9 17h6"/></svg>
@@ -619,7 +631,7 @@
     var d = semAcento((l.descricao || "").toLowerCase());
     if (l.destino === "casa") {
       if (/mercado|feira|padaria|acougue/.test(d)) return "Mercado";
-      if (/luz|agua|aluguel|internet|conta|gas|telefone/.test(d)) return "Contas da casa";
+      if (/\b(luz|agua|aluguel|internet|contas?|gas|telefone)\b/.test(d)) return "Contas da casa";
       if (/onibus|uber|gasolina|transporte|passagem|combustivel/.test(d)) return "Transporte";
       if (/farmacia|remedio/.test(d)) return "Farmácia";
       if (/escola|material/.test(d)) return "Escola";
@@ -1210,6 +1222,23 @@
     { rotulo: "📄 Gerar recibo em PDF", valor: "sim", chaves: ["sim", "manda", "mandar", "recibo", "quero", "pode"] },
     { rotulo: "Agora não", valor: "nao", chaves: ["nao"] }
   ];
+  var OP_PASSO = [
+    { rotulo: "Sim, quero", valor: "sim", chaves: ["sim", "quero", "manda", "pode"] },
+    { rotulo: "Depois", valor: "nao", chaves: ["nao", "depois", "agora"] }
+  ];
+  var OP_CONTA = [
+    { rotulo: "Já paguei", valor: "pago", chaves: ["paguei", "pago", "ja", "sim"] },
+    { rotulo: "Me lembra hoje à noite", valor: "lembrar", chaves: ["lembra", "noite", "depois", "nao"] }
+  ];
+  var OP_EMPRESTIMO = [
+    { rotulo: "Ver um valor menor", valor: "menor", chaves: ["menor", "menos", "valor"] },
+    { rotulo: "Esperar e melhorar", valor: "esperar", chaves: ["esperar", "melhorar", "depois", "nao"] }
+  ];
+  var OP_VALOR = [
+    { rotulo: "R$ 1.000", valor: 1000, chaves: ["1000", "mil"] },
+    { rotulo: "R$ 3.000", valor: 3000, chaves: ["3000", "tres"] },
+    { rotulo: "R$ 5.000", valor: 5000, chaves: ["5000", "cinco"] }
+  ];
   var OP_LINK = [
     { rotulo: "Sim, manda o link", valor: "sim", chaves: ["sim", "manda", "quero", "link", "pode"] },
     { rotulo: "Não, obrigada", valor: "nao", chaves: ["nao"] }
@@ -1248,10 +1277,10 @@
 
   function lerValor(frase) {
     var t = frase.replace(/r\$\s*/gi, "");
-    var achados = t.match(/\d+(?:[.,]\d{1,2})?/g);
+    var achados = t.match(/\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?/g);
     if (achados && achados.length) {
       var nums = achados.map(function (n) {
-        if (/^\d{1,3}\.\d{3}$/.test(n)) return parseFloat(n.replace(".", ""));
+        if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(n)) return parseFloat(n.replace(/\./g, "").replace(",", "."));
         return parseFloat(n.replace(",", "."));
       });
       var m = frase.toLowerCase().match(/(?:por|de|no valor de|valor)\s+r?\$?\s*(\d+(?:[.,]\d{1,2})?)/);
@@ -1295,6 +1324,16 @@
     var f = " " + semAcento(frase.toLowerCase()) + " ";
     var r = { intencao: "outro", tipo: null, valor: null, descricao: "", meio: null, cliente: null,
       destino: null, periodo: null, formato: null };
+
+    if (/emprest|financiamento|\bpegar .*credito|\bcabe (um|o|no)\b|quanto cabe/.test(f)) {
+      r.intencao = "emprestimo";
+      var v = lerValor(frase);
+      r.valor = v && isFinite(v) && v >= 100 ? v : null;
+      return r;
+    }
+    var semNumero = !/\d/.test(frase);
+    if (semNumero && /termometro|\bcredito\b|como (eu )?estou|pronta pra|preparada/.test(f)) { r.intencao = "termometro"; return r; }
+    if (semNumero && /\bvence\b|\bvencer\b|\bvencendo\b|\bvencimento|\bdas do mei\b/.test(f)) { r.intencao = "contas"; return r; }
 
     var querResumo = /\b(resumo|relatorio|pdf|extrato|balanco|fechamento)\b/.test(f) ||
       /\bquanto (eu )?(gastei|vendi|ganhei|recebi|paguei|entrou|saiu|sobrou)\b/.test(f);
@@ -1382,7 +1421,9 @@
   }
 
   function interpretar(frase) {
-    if (!ia) return esperar(450).then(function () { return regras(frase); });
+    var direto = regras(frase);
+    if (["termometro", "contas", "emprestimo"].indexOf(direto.intencao) >= 0) return esperar(450).then(function () { return direto; });
+    if (!ia) return esperar(450).then(function () { return direto; });
     return ia.json(INSTRUCAO + frase, { modelTier: "quick" })
       .then(function (x) { return normalizar(x, frase); })
       .catch(function (e) {
@@ -1502,11 +1543,95 @@
       });
   }
 
+  /* ----- Termômetro de preparo para o crédito (não é score) ----- */
+  var termo = { diasRegistro: 21, separado: 92, margem: true, dasPagos: 2, cadastro: false };
+  var NIVEIS = [["Começando", "🔴"], ["Começando", "🔴"], ["Anotando", "🟠"], ["Organizando", "🟡"], ["Quase pronta", "🟢"], ["Pronta", "✅"]];
+
+  function avaliarTermo() {
+    var hojeTem = lancamentos.some(function (l) { return +l.dia === +HOJE; });
+    var dias = termo.diasRegistro + (hojeTem ? 1 : 0);
+    var c = [
+      { ok: dias >= 20, texto: "Registro: " + dias + " dos últimos 30 dias", passo: "Anotar o que entra e sai em pelo menos 20 dias do mês." },
+      { ok: termo.separado >= 80, texto: "Casa × negócio separados: " + termo.separado + "%", passo: "Separar casa e negócio em pelo menos 80% dos lançamentos." },
+      { ok: termo.margem, texto: "Margem dos produtos calculada", passo: "Calcular quanto sobra em cada produto." },
+      { ok: termo.dasPagos >= 3, texto: "DAS em dia: " + termo.dasPagos + " dos últimos 3 meses", passo: "Pagar o **DAS do MEI** em dia (vence amanhã)." },
+      { ok: termo.cadastro, texto: "Cadastro Positivo consultado", passo: "Consultar seu **Cadastro Positivo** (é gratuito, no site dos birôs de crédito)." }
+    ];
+    var n = c.filter(function (x) { return x.ok; }).length;
+    return { n: n, nome: NIVEIS[n][0], emoji: NIVEIS[n][1], criterios: c };
+  }
+  function linhaNivel(t) { return "**" + t.nome + "** " + t.emoji + " (" + t.n + " de 5)"; }
+
+  function fluxoTermometro() {
+    var t = avaliarTermo();
+    msgDela("Seu termômetro hoje: " + linhaNivel(t) + "\n" +
+      t.criterios.map(function (c) { return (c.ok ? "✅ " : "⬜ ") + c.texto; }).join("\n"));
+    if (t.n === 5) { msgDela("Você está **pronta** para conversar com o banco. Quer que eu mande o seu Extrato do Negócio?"); return; }
+    return perguntar("Isso mede o quanto você está preparada. **Não é score** e não garante crédito. Falta pouco para o próximo nível. Quer o passo a passo?", OP_PASSO)
+      .then(function (v) {
+        if (v !== "sim") { msgDela("Combinado. É só perguntar \"como estou pra pedir crédito?\" quando quiser."); return; }
+        var faltam = t.criterios.filter(function (c) { return !c.ok; });
+        msgDela("Seu passo a passo:\n" + faltam.map(function (c, i) { return (i + 1) + ". " + c.passo; }).join("\n") +
+          "\nCumprindo " + (faltam.length > 1 ? "esses passos" : "esse passo") + ", você chega em **" + NIVEIS[5][0] + "** " + NIVEIS[5][1] + ".");
+      });
+  }
+
+  function fluxoContas() {
+    if (termo.dasPagos >= 3) { msgDela("Nenhuma conta vencendo nos próximos dias. O **DAS do MEI** deste mês já está pago ✅."); return; }
+    return perguntar("⏰ Amanhã vence o **DAS do MEI** (" + fmt2(75.9) + "). Pagar em dia ajuda no seu histórico.", OP_CONTA)
+      .then(function (v) {
+        if (v === "lembrar") { msgDela("Combinado! Te lembro hoje às 20h. ⏰"); return; }
+        termo.dasPagos = 3;
+        renderSite();
+        msgDela("Anotado: **DAS do MEI pago em dia** ✅\nSeu termômetro subiu: " + linhaNivel(avaliarTermo()) + ".");
+      });
+  }
+
+  // Parcela de um empréstimo (tabela Price).
+  function parcela(valor, taxa, meses) { return valor * taxa / (1 - Math.pow(1 + taxa, -meses)); }
+  function capacidade() {
+    var ls = linhasExtrato();
+    var sobra = ls.reduce(function (a, l) { return a + (l.resultado - l.retirada); }, 0) / ls.length;
+    return { sobra: sobra, cabe: Math.floor(sobra / 2 / 10) * 10, meses: ls.length };
+  }
+  function avaliarEmprestimo(valor) {
+    var c = capacidade();
+    var p1 = parcela(valor, 0.025, 12), p2 = parcela(valor, 0.04, 12);
+    var veredito = p2 <= c.cabe ? "Isso **cabe** no seu caixa hoje. 🙂"
+      : p1 <= c.cabe ? "Fica **no limite** do que cabe hoje. 😐" : "Isso **passa** do que cabe hoje. 😕";
+    msgDela(fmt(valor) + " em 12 meses ficaria perto de **" + fmt(Math.round(p1 / 10) * 10) + " a " + fmt(Math.round(p2 / 10) * 10) +
+      " por mês** (taxas de 2,5% a 4% ao mês). " + veredito + "\nAntes de qualquer contrato, compare o **CET**, o custo total com taxas e seguros.");
+    return p2 <= c.cabe;
+  }
+  function fluxoEmprestimo(r) {
+    var c = capacidade();
+    var pedir = r.valor ? Promise.resolve(r.valor) : perguntar("Quanto você queria pegar emprestado?", OP_VALOR);
+    return pedir.then(function (valor) {
+      msgDela("Vamos ver se cabe no seu caixa. Pelos últimos " + c.meses + " meses, sua sobra média depois de tirar para a casa é de cerca de **" +
+        fmt(Math.round(c.sobra / 10) * 10) + " por mês**.");
+      msgDela("Uma parcela confortável seria até **" + fmt(c.cabe) + " por mês** (metade da sobra, regra de exemplo).");
+      if (avaliarEmprestimo(valor)) return;
+      return perguntar("O que você prefere?", OP_EMPRESTIMO).then(function (v) {
+        if (v === "menor") {
+          var menor = Math.floor(c.cabe * (1 - Math.pow(1.04, -12)) / 0.04 / 100) * 100;
+          msgDela("Com " + fmt(menor) + ":");
+          avaliarEmprestimo(menor);
+        } else {
+          msgDela("Boa escolha. Seguindo anotando e com o DAS em dia, seu termômetro sobe e sua sobra fica mais clara para o banco. " +
+            "Hoje ele está em " + linhaNivel(avaliarTermo()) + ".");
+        }
+      });
+    });
+  }
+
   function conduzir(r, frase) {
+    if (r.intencao === "termometro") return fluxoTermometro();
+    if (r.intencao === "contas") return fluxoContas();
+    if (r.intencao === "emprestimo") return fluxoEmprestimo(r);
     if (r.intencao === "lancamento") return fluxoLancamento(r, frase);
     if (r.intencao === "resumo") return fluxoResumo(r);
     if (r.intencao === "site") { enviarLink(); return; }
-    msgDela("Pode me mandar o que vendeu ou gastou, por exemplo: \"vendi dois bolos com decoração, 186 reais no pix\". Ou peça um resumo: \"resumo da semana\".");
+    msgDela("Pode me mandar o que vendeu ou gastou, por exemplo: \"vendi dois bolos com decoração, 186 reais no pix\". Ou peça um resumo: \"resumo da semana\". Também posso mostrar seu **termômetro** para pedir crédito: \"como estou pra pedir crédito?\"");
   }
 
   function travar(sim) {
@@ -1617,6 +1742,23 @@
       linha.appendChild(el("span", null, k.nome));
       linha.appendChild(el("b", null, fmt(k.valor)));
       onde.appendChild(linha);
+    });
+
+    var t = avaliarTermo();
+    texto("t-nivel", t.nome + " " + t.emoji);
+    texto("t-conta", t.n + " de 5");
+    document.getElementById("t-barra").style.width = (t.n * 20) + "%";
+    var tt = document.getElementById("t-texto");
+    tt.innerHTML = t.n >= 5 ? "Você está <b>pronta</b>. Seu histórico já ajuda a pedir microcrédito."
+      : t.n === 4 ? "Você está <b>quase pronta</b>. Com mais 1 mês anotando assim, seu histórico já ajuda a pedir microcrédito."
+      : "Você está <b>organizando</b>. Falta pouco para o próximo nível: veja o que falta abaixo.";
+    var lista = document.getElementById("t-lista");
+    lista.textContent = "";
+    t.criterios.forEach(function (c) {
+      var li = el("li", c.ok ? "ok" : "falta");
+      li.appendChild(el("i", null, c.ok ? "✓" : ""));
+      li.appendChild(document.createTextNode(c.texto));
+      lista.appendChild(li);
     });
 
     var horas = lancamentos.filter(function (l) { return +l.dia === +HOJE; }).map(function (l) { return l.hora; }).sort();
