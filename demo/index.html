@@ -29,16 +29,9 @@
   }
   button { font-family: inherit; }
   .aviso { text-align: center; font-size: 14px; color: var(--texto-suave); padding: 10px 16px 0; }
-  .pagina {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 18px 20px 40px;
-    display: grid;
-    grid-template-columns: 390px 1fr;
-    gap: 32px;
-    align-items: start;
-  }
-  @media (max-width: 880px) { .pagina { grid-template-columns: 1fr; } }
+  .pagina { margin: 0 auto; padding: 18px 20px 40px; }
+  .tela-chat { max-width: 420px; }
+  .tela-site { max-width: 920px; }
 
   /* ---------- Celular ---------- */
   .coluna-celular { display: flex; flex-direction: column; gap: 16px; }
@@ -173,12 +166,11 @@
   .exemplo:disabled { opacity: .5; cursor: default; }
 
   /* ---------- Site (opcional) ---------- */
-  .site-fechado {
-    border: 1px dashed #c5d1cc; border-radius: 16px; padding: 28px 24px;
-    color: var(--texto-suave); font-size: 17px; text-align: center;
+  .voltar {
+    border: none; background: none; padding: 0; cursor: pointer;
+    font-size: 16px; font-weight: 600; color: var(--verde-texto);
   }
-  .site-fechado b { color: var(--texto); }
-  .site-fechado p { margin: 0 0 6px; }
+  .voltar:hover { text-decoration: underline; }
   .site { background: var(--branco); border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; }
   .site-barra {
     display: flex; justify-content: space-between; align-items: center;
@@ -255,7 +247,7 @@
 
 <div class="aviso">Demonstração · dados fictícios</div>
 
-<main class="pagina">
+<main class="pagina tela-chat" id="tela-chat">
 
   <!-- ===== Conversa (WhatsApp) ===== -->
   <section class="coluna-celular" aria-label="Conversa com a Régia">
@@ -293,16 +285,16 @@
       </div>
     </div>
   </section>
+</main>
 
-  <!-- ===== Site (opcional e independente) ===== -->
+<!-- ===== Site (opcional e independente; abre pelo link da Régia) ===== -->
+<main class="pagina tela-site escondido" id="tela-site">
   <section aria-label="Painel no site">
-    <div class="site-fechado" id="site-fechado">
-      <p><b>Painel no site (opcional)</b></p>
-      <p>Tudo funciona pela conversa. O painel abre pelo link que a Régia manda.</p>
-    </div>
-
-    <div class="site escondido" id="site">
-      <div class="site-barra"><span>Painel da Jô · Régia</span><span>site</span></div>
+    <div class="site" id="site">
+      <div class="site-barra">
+        <button type="button" class="voltar" id="voltar-chat">← Voltar para a conversa</button>
+        <span>Painel da Jô · Régia</span>
+      </div>
       <div class="site-corpo">
         <h1>Olá, Jô</h1>
         <p class="site-sub">Salgados e cosméticos</p>
@@ -1204,12 +1196,20 @@
 
   function abrirSite() {
     siteAberto = true;
-    document.getElementById("site-fechado").classList.add("escondido");
-    var s = document.getElementById("site");
-    s.classList.remove("escondido");
     renderSite();
-    if (window.innerWidth < 880) s.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("tela-chat").classList.add("escondido");
+    document.getElementById("tela-site").classList.remove("escondido");
+    window.scrollTo(0, 0);
+    document.getElementById("voltar-chat").focus();
   }
+  function voltarChat() {
+    if (falandoSite) { voz.parar(); marcarOuvir(false); }
+    document.getElementById("tela-site").classList.add("escondido");
+    document.getElementById("tela-chat").classList.remove("escondido");
+    window.scrollTo(0, 0);
+    rolar();
+  }
+  document.getElementById("voltar-chat").addEventListener("click", voltarChat);
 
   function renderSite() {
     var t = totais(filtro.destino, filtro.periodo);
