@@ -67,7 +67,7 @@ credito-sem-barreiras/
 
 ## Uso de IA
 
-- **No projeto:** Claude Pro e Gemini Pro no refinamento da documentação, do protótipo visual e da demo.
+- **No projeto:** Gemini Pro no refinamento da documentação, do protótipo visual e da demo.
     
 - **No produto (previsto):** IA leve apenas para entender mensagens/áudios e explicar números; cálculos rodam em código determinístico.
     
