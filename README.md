@@ -1,4 +1,4 @@
-# Crédito sem Barreiras
+# Régia · Crédito sem Barreiras
 
 Hackathon Conectadas · Desafio 1
 
@@ -9,9 +9,9 @@ Sem esse histórico, o crédito que aparece é o mais caro.
 
 ## A solução
 
-Uma assistente no WhatsApp que funciona como ponte entre a empreendedora e o banco.
-Ela manda áudio dizendo o que vendeu e o que gastou; a assistente separa o que é da casa e o que é do negócio e responde em áudio.
-No fim, gera um "Extrato do Negócio" na linguagem do banco, que pode ser conferido com o extrato bancário oficial.
+A Régia é uma assistente no WhatsApp que funciona como ponte entre a empreendedora e o banco.
+Ela manda áudio ou mensagem com o que vendeu e gastou, e a Régia pergunta se foi da casa ou do negócio.
+Pelo próprio WhatsApp ela pede o resumo do dia, da semana ou do mês (casa ou negócio), em áudio ou PDF, e recebe um "Extrato do Negócio" na linguagem do banco, que pode ser conferido com o extrato bancário oficial. Um painel no site é opcional.
 
 ## Como abrir
 
